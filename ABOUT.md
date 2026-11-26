@@ -59,10 +59,12 @@ _Version 0.1.2 - 16Nov2026_
 
 ## Installing nettest-portable
 
-Build a Linux computer
-(maybe a Raspberry Pi or other small device)
-with a recent OS and install Docker.
-Then run these commands:
+The repo contains an Ansible playbook
+_setup\_nettest\_portable.yml_ that will configure
+a fresh install of Linux on a small computer
+(maybe a Raspberry Pi or other small device).
+
+For already-configured computers, run these commands:
 
 ```bash
 mkdir nettest-portable && cd nettest-portable

@@ -57,6 +57,12 @@ docker compose pull && docker compose up -d
 
 You only need to fetch `docker-compose.yml` again (the `curl` line) when the release notes say it changed.
 
+_Pro tip: Tape a small label to the box with the address
+(`nettest.local`), user (`nettest`),
+your box's password, and `http://nettest.local`
+so that the next person to encounter the box
+(who might be you) will know how to connect._
+
 ## Files
 
 | File | Purpose |
