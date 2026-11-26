@@ -1,10 +1,10 @@
 # nettest-portable: a network test server in Docker
 
 This Docker container turns a small Linux board
-computer (RPi, Odroid, etc.)
+computer (RPi, Odroid, NanoPi, etc.)
 into a network test server.
-You can put the box "near the center" of
-a network and test against it. 
+You can connect the box with Ethernet "near the center" of
+a network and run tests against it. 
 Because it is directly connected to your local
 network, you avoid the latency, packet loss,
 and other vagaries of the wider internet.
@@ -20,11 +20,14 @@ It provides these services:
 | **About page** | — | 80/tcp | Shows `ABOUT.md` as a formatted web page |
 | **mDNS** (avahi-daemon) | 0.8 | 5353/udp | Advertises `nettest.local` and the web pages via Bonjour |
 
-All seven run from a single image, **`richbhanover1/nettest-portable`** on
-Docker Hub, each in its own container, so each server has its own logs and
-restarts independently. The image contains everything, including the About
-page's `ABOUT.md`, so a board needs only `docker-compose.yml`, not this git
-repository.
+All seven services run from a single image,
+**`richbhanover1/nettest-portable`** on
+Docker Hub, each in its own container.
+Each server has its own logs and
+restarts independently.
+The image contains everything, including the About
+page's `ABOUT.md`, so a board needs only
+`docker-compose.yml`, not this git repository.
 
 See more at the
 [Github repo](https://github.com/richb-hanover/nettest-portable)
@@ -32,9 +35,13 @@ for more information.
 
 ## Installation
 
-Start with a small Linux computer (Raspberry Pi, Odroid, etc.)
-with a fresh OS installation and Docker.
-Then run these commands:
+This repo contains _setup\_nettest\_portable.yml_ an
+[Ansible playbook](https://www.redhat.com/en/ansible-collaborative) 
+that configures a fresh OS installation
+on a small Linux computer (Raspberry Pi, Odroid, etc.)
+Read the file header for instructions.
+
+To install on an already-configured box, run these commands:
 
 ```bash
 mkdir nettest-portable && cd nettest-portable
@@ -61,7 +68,8 @@ You only need to fetch `docker-compose.yml` again (the `curl` line) when the rel
 | `ABOUT.md` | The content shown on port 80, built into the image. Holds the release version line |
 | `publish.sh` | Bumps the version in `ABOUT.md`, builds the image for arm64 + amd64 and pushes it to Docker Hub |
 | `.env.example` | Template for `.env` (`DOCKERHUB_USER`, `NETTEST_IMAGE`); optional |
-| `.dockerignore` | Sends only `ABOUT.md`, `about/` and `mdns/` to the build (everything else is fetched from GitHub/apt) |
+| `setup_nettest_portable.yml` | Ansible playbook | 
+|`.dockerignore` | Sends only `ABOUT.md`, `about/` and `mdns/` to the build (everything else is fetched from GitHub/apt) |
 
 ## The About page (port 80)
 
@@ -207,8 +215,13 @@ Other options:
 
 - Run it on a fast machine (e.g. a Mac with Docker Desktop). The non-native
   architecture is built under emulation, which is slow but works.
-- It creates a `docker-container` buildx builder named `nettest-builder` the
-  first time, because the default builder can't build several platforms at once.
+- It creates a `docker-container` buildx builder named `nettest-builder`,
+  because the default builder can't build several platforms at once.
+  The builder's layer cache grows to several GB, so the script removes the
+  builder (and its cache) when it finishes, even if the build fails. Every
+  build therefore starts from scratch. `KEEP_BUILDER=1 ./publish.sh` keeps it,
+  which speeds up several builds in a row; afterwards remove it with
+  `docker buildx rm nettest-builder`.
 - `PLATFORMS=linux/arm64 ./publish.sh` builds only some platforms.
   `PUSH=0 ./publish.sh` does a test build without pushing.
 - `NO_CACHE=1 ./publish.sh` rebuilds everything from scratch, picking up the

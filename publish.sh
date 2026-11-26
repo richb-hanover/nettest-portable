@@ -23,6 +23,9 @@
 #   PUSH            set to 0 to build without pushing (test run)
 #   NO_CACHE        set to 1 to rebuild everything (fresh Cutie checkout,
 #                   latest Ubuntu packages) instead of reusing cached layers
+#   KEEP_BUILDER    set to 1 to keep the buildx builder (and its multi-GB
+#                   layer cache) afterwards; by default it is removed when
+#                   the script exits, so every build starts from scratch
 set -eu
 
 cd "$(dirname "$0")"
@@ -42,8 +45,27 @@ CUTIE_REF="${CUTIE_REF:-main}"
 CRUSADER_VERSION="${CRUSADER_VERSION:-v0.3.2}"
 PUSH="${PUSH:-1}"
 NO_CACHE="${NO_CACHE:-0}"
+KEEP_BUILDER="${KEEP_BUILDER:-0}"
+BUILDER=nettest-builder
 
 REPO="docker.io/${DOCKERHUB_USER}/${IMAGE_NAME}"
+
+# --- Cleanup on exit (success or failure) ------------------------------------
+cleanup() {
+	# A failed push leaves the backup behind: put ABOUT.md back
+	if [ -f ABOUT.md.publish-bak ]; then
+		mv ABOUT.md.publish-bak ABOUT.md
+		echo "Build failed: ABOUT.md restored (version not bumped)" >&2
+	fi
+	# The docker-container builder keeps a large layer cache; drop it
+	# (and its cache volume) unless asked to keep it
+	if [ "$KEEP_BUILDER" != 1 ] && docker buildx inspect "$BUILDER" >/dev/null 2>&1; then
+		echo "Removing buildx builder ${BUILDER} and its cache (KEEP_BUILDER=1 keeps it)"
+		docker buildx rm "$BUILDER" >/dev/null || true
+	fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
 
 # --- Version (from ABOUT.md) ------------------------------------------------
 VERSION_RE='^_Version [0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]* - [0-9A-Za-z]*_$'
@@ -62,14 +84,6 @@ if [ "$PUSH" = 1 ]; then
 	DATE="${day}$(LC_ALL=C date +%b%Y)"          # e.g. 15Nov2026
 
 	cp ABOUT.md ABOUT.md.publish-bak
-	restore_about() {
-		if [ -f ABOUT.md.publish-bak ]; then
-			mv ABOUT.md.publish-bak ABOUT.md
-			echo "Build failed: ABOUT.md restored (version not bumped)" >&2
-		fi
-	}
-	trap restore_about EXIT
-	trap 'exit 130' INT TERM
 	sed -E "s/^_Version [0-9.]+ - [0-9A-Za-z]*_\$/_Version ${VERSION} - ${DATE}_/" \
 		ABOUT.md.publish-bak > ABOUT.md
 	echo "Version ${VERSION} - ${DATE} (written to ABOUT.md)"
@@ -77,7 +91,6 @@ fi
 
 # Multi-platform builds need a docker-container builder (the default
 # "docker" driver can only build for one platform at a time).
-BUILDER=nettest-builder
 if ! docker buildx inspect "$BUILDER" >/dev/null 2>&1; then
 	docker buildx create --name "$BUILDER" --driver docker-container >/dev/null
 fi
@@ -86,7 +99,7 @@ if [ "$PUSH" = 1 ]; then
 	output="--push"
 	echo "Building ${PLATFORMS} and pushing ${REPO}:latest and ${REPO}:${VERSION}"
 else
-	output=""   # build only; result stays in the builder cache
+	output=""   # build only; result is discarded (unless KEEP_BUILDER=1)
 	echo "Test build of ${PLATFORMS}, version ${VERSION} (not pushing)"
 fi
 
