@@ -6,6 +6,8 @@ Because you connect it by Ethernet to your local
 network, you avoid the latency, packet loss,
 and other vagaries of the wider internet.
 See the list of test services below.
+The [nettest-portable repo](https://github.com/richb-hanover/nettest-portable/blob/main/README.md)
+gives more details.
 
 _Version 0.1.3 - 26Nov2026_
 
