@@ -7,7 +7,7 @@ network, you avoid the latency, packet loss,
 and other vagaries of the wider internet.
 See the list of test services below.
 
-_Version 0.1.2 - 16Nov2026_
+_Version 0.1.3 - 26Nov2026_
 
 ## Using nettest-portable
 
