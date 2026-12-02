@@ -29,7 +29,7 @@ The image contains everything, including the About
 page's `ABOUT.md`, so a board needs only
 `docker-compose.yml`, not this git repository.
 
-See more at the
+See the
 [Github repo](https://github.com/richb-hanover/nettest-portable)
 for more information.
 

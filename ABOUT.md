@@ -13,9 +13,8 @@ _Version 0.1.4 - 26Nov2026_
 
 ## Using nettest-portable
 
-1. After it is [installed](#installing-nettest-portable),
-   connect the **nettest-portable**
-  computer to an Ethernet port
+1. [Build the computer and install nettest-portable](#installing-nettest-portable),
+   connect it to an Ethernet port
   "near the center" of your network and power it up.
 2. It grabs a DHCP address and
    advertises the mDNS name `nettest.local`
@@ -53,18 +52,24 @@ _Version 0.1.4 - 26Nov2026_
 * **[Crusader Throughput and Latency Tester](https://github.com/Zoxc/crusader/blob/master/README.md)** 
   A Windows, Mac, Linux app that provides detailed
   measurements of transfer rates, latency,
-  and packet loss.
+  and packet loss
+  between two points on your network.
   Download the pre-built binaries
-  (GUI or command-line) from the
+  (GUI or command-line) from the Crusader
   [Releases tab](https://github.com/Zoxc/crusader/releases/tag/v0.3.2),
   then test against `nettest.local`
 
 ## Installing nettest-portable
 
 The repo contains an Ansible playbook
-_setup\_nettest\_portable.yml_ that will configure
+[setup\_nettest\_portable.yml](setup\_nettest\_portable.yml) that will configure
 a fresh install of Linux on a small computer
 (maybe a Raspberry Pi or other small device).
+The playbook logs in as _root_ using the provided password,
+creates a `nettest` user, then installs Docker,
+several utilities, sets the mDNS address
+and performs other setup tasks.
+Read the playbook (link above) for details. 
 
 For already-configured computers, run these commands:
 
@@ -81,7 +86,7 @@ cd nettest-portable
 docker compose pull && docker compose up -d
 ```
 
-## About nettest-portable
+## About this project
 
 This Docker container was created by
 [Rich Brown](mailto:richb.hanover@gmail.com)
