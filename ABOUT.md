@@ -62,7 +62,7 @@ _Version 0.1.4 - 26Nov2026_
 ## Installing nettest-portable
 
 The repo contains an Ansible playbook
-[setup\_nettest\_portable.yml](setup\_nettest\_portable.yml) that will configure
+[setup\_nettest\_portable.yml](https://github.com/richb-hanover/nettest-portable/blob/main/setup_nettest_portable.yml) that will configure
 a fresh install of Linux on a small computer
 (maybe a Raspberry Pi or other small device).
 The playbook logs in as _root_ using the provided password,
